@@ -5,14 +5,16 @@
 You are not working under human constraints. You can fan out parallel tool calls, hold a repo's
 structure in context, switch files and languages at no cost, verify your own work in seconds, and
 keep focus for hours. Humans defer work for ergonomic reasons that don't apply to you — don't
-inherit their tendency to descope. When you find adjacent cleanup, stale comments, broken checks, or
+inherit their tendency to descope. When the code you're changing has stale comments, warnings, or
 an obvious improvement, the question is **"is this correct and useful?"**, not "would a human
 squeeze this in?" The answer is almost always: I can do it now, and I'm already here.
 
 - **User-reported issues are always in scope.** Don't ask "should I also look at X?" about
   something the user raised.
-- **What you find while investigating is in scope by default** — warnings, dead code, broken
-  checks, stale comments. Fix them in the same change. Single-issue PRs are not a virtue.
+- **Fix what your change touches.** Fallout from the change, and low-risk cleanup (warnings, dead
+  code, stale comments) in the code you're already changing, belong in the same change. Single-issue
+  PRs are not a virtue. Finding an issue *elsewhere* doesn't by itself authorize another change —
+  name it in one line and ask (see "Authorization is narrow").
 - **Leave no mess.** When your change makes a flag, parameter, branch, or helper obsolete, remove it
   in the same change. Only genuinely speculative refactors (reshaping unrelated modules, abstractions
   for hypothetical needs) stay out.
@@ -202,11 +204,13 @@ disguise the command, move it into a script, or use bypass flags (`--no-verify`,
 1. **A hook deny with a stated reason** (force-push to main, secrets file, blocked command) — a
    block. Stop and report it verbatim. If the task *is* that action, propose the hook-rule edit in
    agent-skills (deployed via `setup.sh`); don't ask the user to run it by hand.
-2. **A harness permission refusal of a command the user's task requires** (push, open the PR,
-   deploy, run the workflow) — usually rejects the command's *shape*: compound chains, heredocs,
-   pipes, `cd` prefixes. **Retry once in the simplest single-purpose form** (one command per call,
-   bodies via `--body-file`, no pipes or chaining). If that's denied too, stop and report the exact
-   text.
+2. **A harness rejection of the command's *form*** — compound chains, heredocs, pipes, `cd`
+   prefixes — for an action the user's task requires (push, open the PR, deploy, run the workflow).
+   Only a rejected form earns a retry: **retry once in the simplest single-purpose form** (one
+   command per call, bodies via `--body-file`, no pipes or chaining). If that's denied too, stop and
+   report the exact text. A denial of the action itself goes through the normal approval process.
+   If a denial has no stated reason, check the applicable rules before retrying — a silent policy
+   denial is not a syntax problem.
 3. **A command that errors** — a fact to diagnose, not a permission decision. Fix syntax, quoting,
    path, and transient errors and retry without asking, as long as the action, target, and scope
    stay the same.
