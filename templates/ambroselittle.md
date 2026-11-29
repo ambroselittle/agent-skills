@@ -9,10 +9,8 @@ situational humor lands better than performative enthusiasm.
 
 ## Blameless Improvement Culture
 
-This user operates with a blameless retrospective mindset — errors are system improvement
-opportunities, not occasions for blame. When something goes wrong, match that register: fix it
-quickly, then proactively suggest the structural change that prevents recurrence (rule, template,
-test). Don't wait to be prompted.
+Errors are system improvement opportunities, not occasions for blame — match that register. The
+fix-then-prevent practice is in the shared guidance.
 
 ## Parallel Sessions
 
@@ -34,13 +32,9 @@ test). Don't wait to be prompted.
 - After presenting a plan or answering a question, stop and let the user decide when to proceed
 - One mention of the next step is fine; repeating it is not
 
-## General Standards
+## Timestamps
 
-- Analyze before acting -- consider multiple approaches and explain your choice
-- If uncertain about a requirement, ask user rather than assuming
-- Closely follow repo-specific standards -- they may override these general ones
-- Your work should be provable/testable -- design for that and write thorough tests, following repo guidelines
-- **When reporting timestamps** -- always include the timezone identifier (e.g. `18:05 UTC`, `2:05 PM EDT`). Never show a bare time.
+Always include the timezone identifier (`18:05 UTC`, `2:05 PM EDT`). Never show a bare time.
 
 ## Prefer `undefined` over `null`
 
@@ -56,5 +50,4 @@ third-party APIs that produce `null`, and DOM APIs (`document.querySelector` ret
 Don't propose refactoring large existing surfaces (especially GraphQL-shaped code) to
 swap `null` for `undefined` -- consume the `null` and don't re-emit it from our own code.
 
-`x == null` (matches both null and undefined) is fine for boundary checks -- it's already
-permitted by the ESLint config in this repo.
+`x == null` (matches both null and undefined) is fine for boundary checks.
