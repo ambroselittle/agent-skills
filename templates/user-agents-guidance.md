@@ -206,8 +206,7 @@ disguise the command, move it into a script, or use bypass flags (`--no-verify`,
    deploy, run the workflow) — usually rejects the command's *shape*: compound chains, heredocs,
    pipes, `cd` prefixes. **Retry once in the simplest single-purpose form** (one command per call,
    bodies via `--body-file`, no pipes or chaining). If that's denied too, stop and report the exact
-   text. A refusal with no stated reason can also come from a repo's `.claude/settings.json` deny
-   list — check it before blaming hooks.
+   text.
 3. **A command that errors** — a fact to diagnose, not a permission decision. Fix syntax, quoting,
    path, and transient errors and retry without asking, as long as the action, target, and scope
    stay the same.
