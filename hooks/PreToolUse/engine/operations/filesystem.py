@@ -316,6 +316,26 @@ def _any_path_matches(
     return False
 
 
+def _rule_matches(paths: list[str], rule: dict, repo_root: str | None, cwd: str) -> bool:
+    """Apply a filesystem rule's `paths`, `exclude-paths`, and `require-repo` options.
+
+    `require-repo`: the rule matches only when the call runs inside a git repo, so
+    unanchored patterns never fall back to cwd (e.g. a session started in `~`).
+    `exclude-paths`: a path matching any of these globs is not matched by the rule.
+    """
+    if rule.get("require-repo") and not repo_root:
+        return False
+    ignore_case = _rule_ignore_case(rule)
+    rule_paths = rule.get("paths", [])
+    excludes = rule.get("exclude-paths", [])
+    for p in paths:
+        if excludes and _any_path_matches([p], excludes, repo_root, cwd, ignore_case):
+            continue
+        if _any_path_matches([p], rule_paths, repo_root, cwd, ignore_case):
+            return True
+    return False
+
+
 def _bash_candidates(
     command: str, cwd: str, commands: frozenset[str], allow_missing: bool
 ) -> list[str]:
@@ -353,12 +373,10 @@ def collect_bash_paths(command: str, cwd: str) -> list[str]:
 def matches_read_path(payload: dict, rule: dict, repo_root: str | None, cwd: str) -> bool:
     tool_name = payload.get("tool_name", "")
     tool_input = payload.get("tool_input", {})
-    rule_paths = rule.get("paths", [])
-    ignore_case = _rule_ignore_case(rule)
 
     if tool_name == "Read":
         fp = tool_input.get("file_path", "")
-        return _any_path_matches([fp], rule_paths, repo_root, cwd, ignore_case)
+        return _rule_matches([fp], rule, repo_root, cwd)
 
     if tool_name == "Bash":
         command = tool_input.get("command", "")
@@ -366,7 +384,7 @@ def matches_read_path(payload: dict, rule: dict, repo_root: str | None, cwd: str
         candidates.extend(_redirect_targets(command)[0])
         # Scan the unstripped command: a Python heredoc can open files too.
         candidates.extend(_python_open_paths(command))
-        return _any_path_matches(candidates, rule_paths, repo_root, cwd, ignore_case)
+        return _rule_matches(candidates, rule, repo_root, cwd)
 
     return False
 
@@ -374,18 +392,16 @@ def matches_read_path(payload: dict, rule: dict, repo_root: str | None, cwd: str
 def matches_write_path(payload: dict, rule: dict, repo_root: str | None, cwd: str) -> bool:
     tool_name = payload.get("tool_name", "")
     tool_input = payload.get("tool_input", {})
-    rule_paths = rule.get("paths", [])
-    ignore_case = _rule_ignore_case(rule)
 
     if tool_name in ("Edit", "Write"):
         fp = tool_input.get("file_path", "")
-        return _any_path_matches([fp], rule_paths, repo_root, cwd, ignore_case)
+        return _rule_matches([fp], rule, repo_root, cwd)
 
     if tool_name == "Bash":
         command = tool_input.get("command", "")
         candidates = _bash_candidates(command, cwd, _WRITE_COMMANDS, allow_missing=True)
         candidates.extend(_redirect_targets(command)[1])
-        return _any_path_matches(candidates, rule_paths, repo_root, cwd, ignore_case)
+        return _rule_matches(candidates, rule, repo_root, cwd)
 
     return False
 
@@ -407,7 +423,6 @@ def matches_write_content(payload: dict, rule: dict, repo_root: str | None, cwd:
     """
     tool_name = payload.get("tool_name", "")
     tool_input = payload.get("tool_input", {})
-    rule_paths = rule.get("paths", [])
     content_patterns = rule.get("content_patterns", [])
 
     if tool_name == "Write":
@@ -419,7 +434,7 @@ def matches_write_content(payload: dict, rule: dict, repo_root: str | None, cwd:
     else:
         return False
 
-    if not _any_path_matches([fp], rule_paths, repo_root, cwd, _rule_ignore_case(rule)):
+    if not _rule_matches([fp], rule, repo_root, cwd):
         return False
 
     for pattern in content_patterns:
@@ -432,11 +447,10 @@ def matches_write_content(payload: dict, rule: dict, repo_root: str | None, cwd:
 def matches_delete_path(payload: dict, rule: dict, repo_root: str | None, cwd: str) -> bool:
     tool_name = payload.get("tool_name", "")
     tool_input = payload.get("tool_input", {})
-    rule_paths = rule.get("paths", [])
 
     if tool_name != "Bash":
         return False
 
     command = tool_input.get("command", "")
     candidates = _bash_candidates(command, cwd, _DELETE_COMMANDS, allow_missing=True)
-    return _any_path_matches(candidates, rule_paths, repo_root, cwd, _rule_ignore_case(rule))
+    return _rule_matches(candidates, rule, repo_root, cwd)

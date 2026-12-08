@@ -62,6 +62,24 @@ matching would let casing bypass every path-based rule. All `paths` globs on fil
 operations (`read-path`, `write-path`, `write-content`, `delete-path`) therefore match
 case-insensitively. A rule can opt out with `"case-sensitive": true`.
 
+### Repo-anchored rules and exclusions
+
+Unanchored `paths` (no leading `~` or `/`) resolve against the git repo root, or against
+cwd when the session is not in a repo. Filesystem rules accept two more options:
+
+- `"require-repo": true` — the rule matches only inside a git repo, so it never falls back
+  to cwd. `allow-write-repo-agent-dirs` uses this so a session started in `~` cannot match
+  `~/.claude/`.
+- `"exclude-paths": [...]` — globs (same syntax as `paths`) that the rule skips.
+  `ask-write-user-agent-dirs` uses this to leave Claude Code's own plan, memory, and job
+  scratch files alone.
+
+Agent folders: `.claude/` and `.agents/` anywhere inside the session's repo are allowed;
+`~/.claude/` and `~/.agents/` ask, and the ask wins even when `~` is itself a repo.
+Claude Code still applies its own [protected-path](https://code.claude.com/docs/en/permission-modes#protected-paths)
+handling to `.claude/`: plan mode ignores hook allows for edits, and auto mode sends these
+writes to its classifier.
+
 ### How Bash commands are turned into paths
 
 The filesystem operations do not scan the raw command string for anything path-shaped. They

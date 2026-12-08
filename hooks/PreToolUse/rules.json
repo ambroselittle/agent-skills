@@ -152,11 +152,29 @@
       "reason": "Piping directly to a shell is a common code-execution attack — download the script first, inspect it, then run it"
     },
     {
-      "id": "allow-write-claude-dir",
-      "description": "Allow writes to .claude/ inside a repo",
+      "id": "ask-write-user-agent-dirs",
+      "description": "Ask before writes to user-level agent folders — ~/.claude/ and ~/.agents/ hold global skills, settings, and hooks",
       "operation": "write-path",
       "paths": [
-        ".claude/**"
+        "~/.claude/**",
+        "~/.agents/**"
+      ],
+      "exclude-paths": [
+        "~/.claude/plans/**",
+        "~/.claude/projects/*/memory/**",
+        "~/.claude/jobs/*/tmp/**"
+      ],
+      "action": "ask",
+      "reason": "This writes to a user-level agent folder that affects every project — confirm the change"
+    },
+    {
+      "id": "allow-write-repo-agent-dirs",
+      "description": "Allow writes to agent folders inside a repo — .claude/ and .agents/ at any depth",
+      "operation": "write-path",
+      "require-repo": true,
+      "paths": [
+        "**/.claude/**",
+        "**/.agents/**"
       ],
       "action": "allow"
     },
