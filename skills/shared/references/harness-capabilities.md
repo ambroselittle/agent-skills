@@ -8,7 +8,7 @@ Use the tools available in the current Claude Code or Codex session. This refere
 - Use the available question tool's current schema, or ask a concise plain-text question. Do not copy another harness's question schema. Wait when a decision or approval is required; unanswered optional questions do not authorize dependent actions.
 - Use native progress/task tools when available. Otherwise keep a short checklist in context and maintain the workflow's plan/review artifact. Task tracking must not require a particular tool name.
 - Use the active harness's subagent API for delegated work. Pass the complete prompt, read/write scope, and budget. Preserve read-only versus edit-only boundaries, wait for dependent results, and batch independent work within the actual concurrency limit. If delegation is required but unavailable, report that missing capability before replacing it with coordinator work.
-- Use a native worktree capability when available, respecting its session/checkout semantics. Otherwise use the repository's documented Git worktree workflow and run subsequent commands in the created directory. Do not claim the current session moved when it did not.
+- Place a worktree as a sibling of the main checkout, named `<repo>-<slug>`, unless the repository documents another layout. Use a native worktree capability when available, respecting its session/checkout semantics; if it chooses its own location, create the sibling with `git worktree add` first and point the capability at that path. Otherwise use the repository's documented Git worktree workflow and run subsequent commands in the created directory. Do not claim the current session moved when it did not.
 
 ## Model tiers and effort
 
