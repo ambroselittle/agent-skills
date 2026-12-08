@@ -19,6 +19,12 @@ genuinely shifts (a hook reminds you):
 Three or four words naming the subject — never a ticket key, PR/issue number, branch, or SHA. When
 the user names the title, use `pin` instead of `set`; a pinned title is theirs and never revised.
 
+## Entering a Worktree
+
+Create the sibling worktree with `git worktree add`, then switch into it with `EnterWorktree` and
+that path. Letting `EnterWorktree` create the worktree puts it under `.claude/worktrees/`. Entering a
+path outside that folder asks for approval once, which is expected.
+
 ## Shared runtime
 
 Read preferences from `~/.agent-skills/config.json`. Use only the models and tools available in this

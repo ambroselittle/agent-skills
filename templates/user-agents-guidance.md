@@ -90,6 +90,11 @@ context outside the sandbox so existing credentials and the Keychain are availab
 
 - Verify you're on the right branch before changing anything — not the default or an unrelated
   feature branch. Use `.github/pull_request_template.md` when creating PRs.
+- **Worktrees are sibling folders** of the main checkout, named `<repo>-<slug>` (`Repos/app` →
+  `Repos/app-fix-login`), never inside the repo, where they show up as untracked noise, hide from a
+  plain `ls` of the repos folder, and get forgotten. The slug names the work, like a branch. If the
+  harness's worktree feature picks its own location, create the sibling with `git worktree add`
+  first and point the feature at it. Once the branch merges, remove it with `git worktree remove`.
 - **Never merge a PR unless the user explicitly says "merge this PR" or "merge the PR".** Not "ship
   it", not "land it".
 - **Batch commits before pushing** — every push triggers CI and jobs don't self-cancel.
