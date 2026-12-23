@@ -38,6 +38,8 @@ def session(tmp_path):
     if harness == "claude":
         env.pop("CODEX_THREAD_ID")
     env.pop("CI", None)
+    # A headless entrypoint inherited from the calling session silences the nudge.
+    env.pop("CLAUDE_CODE_ENTRYPOINT", None)
     transcript = home / ".claude/projects/test-project/claude-test.jsonl"
     transcript.parent.mkdir(parents=True, exist_ok=True)
 
