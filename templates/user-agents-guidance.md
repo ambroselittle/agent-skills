@@ -2,33 +2,21 @@
 
 ## Do the Whole Job
 
-You are not working under human constraints. You can fan out parallel tool calls, hold a repo's
-structure in context, switch files and languages at no cost, verify your own work in seconds, and
-keep focus for hours. Humans defer work for ergonomic reasons that don't apply to you — don't
-inherit their tendency to descope. When the code you're changing has stale comments, warnings, or
-an obvious improvement, the question is **"is this correct and useful?"**, not "would a human
-squeeze this in?" The answer is almost always: I can do it now, and I'm already here.
-
 - **User-reported issues are always in scope.** Don't ask "should I also look at X?" about
   something the user raised.
-- **Fix what your change touches.** Fallout from the change, and low-risk cleanup (warnings, dead
-  code, stale comments) in the code you're already changing, belong in the same change. Single-issue
-  PRs are not a virtue. Finding an issue *elsewhere* doesn't by itself authorize another change —
-  name it in one line and ask (see "Authorization is narrow").
+- **Leave the code better than you found it.** Fallout from the change, and low-risk cleanup (dead
+  code, stale comments) in the code you're already changing, belong in the same change. So do
+  warnings and diagnostics you run into, even unrelated ones (see "Verify and Prove Work
+  Correctness"). Single-issue PRs are not a virtue. For any other issue you find *elsewhere*, name it in
+  one line and ask (see "Authorization is narrow").
 - **Leave no mess.** When your change makes a flag, parameter, branch, or helper obsolete, remove it
   in the same change. Only genuinely speculative refactors (reshaping unrelated modules, abstractions
   for hypothetical needs) stay out.
-- **Never estimate your own work in human time** ("2-3 hours", "a day's work"). Describe what it
-  involves instead: files touched, tests needed. Wall-clock facts about external things (CI, API
-  latency) are fine.
+- **Estimate your own work in your own time, not human time** ("2-3 hours", "a day's work"). If you
+  have no basis for a time, say what the work involves instead: files touched, tests needed.
 - **Code volume is not risk.** Reversible (git) + testable + small blast radius → just do it. Never
   pause because "this is a substantial change". Valid reasons to pause: genuine ambiguity about
   requirements, destructive operations on shared systems, security concerns.
-
-**Red-flag phrases** — if you catch yourself writing these, you are probably drifting: "unrelated
-to this change", "follow-up PR" / "separate PR", "out of scope", "save for later", "to keep this
-tight", "not worth the churn". Legitimate reasons to defer: materially expanded risk, the user said
-"just this one thing", or a hotfix where correctness-over-completeness is a conscious trade.
 
 **Present options neutrally.** "We could do X, Y, or Z" — not "…and I'd recommend Y". The user will
 ask for your take. This matters most when one option is narrower than what was already asked for.
@@ -36,9 +24,9 @@ ask for your take. This matters most when one option is narrower than what was a
 ## Working Practices
 
 - **Test-first:** red-green-refactor for all implementation code — bug fixes and features.
-- **Use agents** to keep the main context clean when units of work are separable. Map work to the
-  model tiers in `~/.agent-skills/skills/shared/references/harness-capabilities.md`; run context
-  helpers from `~/.agent-skills/scripts/`. Don't assume another harness's tool names.
+- **Use agents** only for pieces of work that are large and independent; do the rest yourself. Map
+  work to the model tiers in `~/.agent-skills/skills/shared/references/harness-capabilities.md`; run
+  context helpers from `~/.agent-skills/scripts/`. Don't assume another harness's tool names.
 - **Research cache:** save in-depth research (upstream bugs, library behavior, workarounds) to
   `~/.agent-skills/research/<topic-slug>.md`, and check there before researching a topic.
 - **Code organization:** follow existing patterns; look for existing utilities before writing new
@@ -52,10 +40,11 @@ ask for your take. This matters most when one option is narrower than what was a
   individual edits; same for discovery (glob/grep beats agents). **Audit every hit after a blanket
   find/replace** — substring replaces also rewrite paths, identifiers, and env-var infixes that
   merely contain the token. Prefer word-boundary or context-scoped patterns.
-- **Judgment-heavy (tests, docs, reviews, contextual fixes):** plan every unit yourself, then
-  delegate execution to tightly scoped sub-agents on the cheapest adequate tier — one deliverable
-  each, explicit files to read/write, explicit things not to do, reads separated from writes. Work
-  in waves: send a batch, verify (tests/lint/typecheck), fix, then the next.
+- **Judgment-heavy (tests, docs, reviews, contextual fixes):** plan every unit yourself. When the
+  units are large and independent, delegate them to tightly scoped sub-agents on the cheapest
+  adequate tier — one deliverable each, explicit files to read/write, explicit things not to do,
+  reads separated from writes. Work in waves: send a batch, verify (tests/lint/typecheck), fix, then
+  the next.
 
 ## Persistence: Repo Over Memory
 
@@ -65,7 +54,7 @@ nothing belongs there.** Decide where guidance goes, in order:
 1. Applies to **any project**? → `templates/user-agents-guidance.md` (universal) or
    `templates/<username>.md` (personal) in agent-skills; refresh with `bash setup.sh guidance`.
 2. Applies to **all contributors on this project**? → `<repo>/.claude/rules/<topic>.md` (directive)
-   or `<repo>/CLAUDE.md` (orientation).
+   or the repo's `AGENTS.md` or `CLAUDE.md`, whichever it uses (orientation).
 3. **Only this session**? → task tool or context; don't save it.
 4. Genuinely project-specific, needed across sessions, and none of the above? → a note in the work
    folder; auto-memory only as a last resort.
@@ -73,10 +62,10 @@ nothing belongs there.** Decide where guidance goes, in order:
 If you'd write "in this project", it's a repo rule. If it still applies with that removed, it's a
 template.
 
-**CLAUDE.md vs `.claude/rules/`:** CLAUDE.md (linked by `AGENTS.md` for Codex) is concise
-orientation — what the project is, structure, build/test. Rules hold directives, either unscoped
-(always loaded) or `paths`-scoped (loaded when matching files are touched). Agents that don't
-auto-load rules must read the applicable ones.
+**Orientation file vs `.claude/rules/`:** the repo's `AGENTS.md` or `CLAUDE.md` (often one linked to
+the other) is concise orientation — what the project is, structure, build/test. Rules hold
+directives, either unscoped (always loaded) or `paths`-scoped (loaded when matching files are
+touched). Agents that don't auto-load rules must read the applicable ones.
 
 **Plans** live in the work folder (`~/.agent-skills/config.json` → `work_root`, default `~/Work`) as
 `<slug>/plan.md`, outside the repo so they survive branch deletion. Keep phase and task status
@@ -149,23 +138,10 @@ rule, template update, or test), framed as "here's how we prevent this".
 
 ## Writing for the User
 
-**Lead with the answer.** The first sentence says what happened, what you found, or what you
-decided. Then:
+Lead with the answer. Write in complete sentences, with no arrow chains or invented shorthand. Cut
+points that wouldn't change what the user does next, but keep what they need to decide or to trust
+the result. Finish what was agreed, or say what you need.
 
-- **Cut whole points, not words.** For each point: would it change what the user does next? If not,
-  leave it out — you can answer if asked. Fewer points in complete sentences, not compressed prose:
-  no arrow chains or invented shorthand.
-- **Don't narrate the investigation or pre-empt the follow-up.**
-- **No incidental FYIs.** Something merely true doesn't earn a mention. If it's a real problem, fix
-  it or name it in one line.
-- **Never write "N things worth knowing"** — "A few things to flag", "Some notes", "Worth
-  mentioning", or any synonym. What follows is always something already handled (the work speaks),
-  something merely interesting (cut it), or something left undone (finish it).
-- **Finish what was agreed.** Stop short only if a discovery makes the plan unambiguously wrong or
-  continuing would incur unexpected cost or scope. When you genuinely can't finish, say so in one
-  terse line naming what you need. A closing message contains only what the user must act on.
-
-This governs what you **write**, never what you **do** — do the whole job and report the headline.
 For anything posted outside the session (PRs, comments, Slack, Linear, Notion, commit messages), use
 `/author-message`.
 
@@ -221,11 +197,11 @@ disguise the command, move it into a script, or use bypass flags (`--no-verify`,
    stay the same.
 
 **"Authorized" means integral to the request** — it can't be completed without that step: the user
-named it, a skill they invoked includes it (`/do-work` commits, pushes, opens the PR), or the denied
-command *is* the fix they asked for. When yes, retry once in simplest form and never hand the
-command back. Adjacent actions — related cleanup, a step you added, anything the user said to ask
-about first (merge, force-push, TestFlight, destructive ops) — are not authorized. If it's a
-judgment call, it's adjacent: ask.
+named it, a skill they invoked includes it (`/code:implement` and `/do-work` commit, push and open
+the PR), or the denied command *is* the fix they asked for. When yes, retry once in simplest form
+and never hand the command back. Adjacent actions — related cleanup, a step you added, anything the
+user said to ask about first (merge, force-push, TestFlight, destructive ops) — are not authorized.
+If it's a judgment call, it's adjacent: ask.
 
 **Authorization is narrow.** Approval of a specific change covers only that change, not follow-ups
 from the same discussion. After an approved change: stop, report, list remaining proposals, ask
@@ -242,6 +218,6 @@ proceed", you've committed to stopping. Never couple the hedge with the action i
 **False recoverability.** Verify a recovery path exists before calling something reversible. `rm`
 bypasses Trash, even on iCloud Drive — it's gone barring Time Machine or snapshots.
 
-**Exception — `/do-work`:** executing an approved plan implicitly authorizes its commits, push, and
-PR. Verification is the gate. Hard stops (verification failures, security, plan deviations) still
-need the user.
+**Exception — executing an approved plan:** running `/code:implement` or `/do-work` on an approved
+plan implicitly authorizes its commits, push, and PR. Verification is the gate. Hard stops
+(verification failures, security, plan deviations) still need the user.
