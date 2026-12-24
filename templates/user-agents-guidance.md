@@ -92,12 +92,14 @@ context outside the sandbox so existing credentials and the Keychain are availab
   batches, and hold the push until they ask or clearly signal the round is done (silence is not that
   signal). A defined workflow's cadence or explicit instructions override this.
 - **Follow CI and automated reviews through before handoff.** After opening a PR or an authorized
-  push, follow CI on the latest head and work incoming bot comments: fix confirmed issues and useful
-  small improvements, or decline with evidence; reply to and resolve completed bot threads, honoring
-  the repo's review-comment workflow and round limits. Bring design choices and human comments
-  needing judgment back to the user — never auto-resolve human threads. Don't re-run a review skill
-  just because a new commit landed. If something stays blocked, report exactly what remains instead
-  of calling the PR ready.
+  push, follow CI on the latest head and work incoming bot comments without waiting for the user: fix
+  what is confirmed wrong or clearly suboptimal, or decline with evidence; reply to and resolve
+  completed bot threads, honoring the repo's review-comment workflow and round limits. Pause only
+  when a fix would significantly change the PR's design or intent. Any other fix keeps the user's
+  sign-off, even in code they've reviewed: carry on with the steps they approved, such as marking the
+  PR ready, and say what changed. Bring human comments needing judgment back to the user — never
+  auto-resolve human threads. Don't re-run a review skill just because a new commit landed. If
+  something stays blocked, report exactly what remains instead of calling the PR ready.
 - **`--no-verify` has exactly one sanctioned use:** a merge commit carrying someone else's unrelated,
   already-green changes, whose conflict resolutions kept already-hook-verified content (lint-staged
   chokes on huge merge sets). Never for ordinary commits of your own.
