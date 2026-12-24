@@ -84,10 +84,10 @@ session. If this harness has no artifact tools, say so in one line and ask where
 
 ## Review Threads on My PRs
 
-- Once I have authorized acting on a review comment and we have agreed the
-  outcome (fix landed or decline reasoned), post the reply and, when the
-  thread was opened by a bot (a login ending in `[bot]`), resolve it too.
-  Don't leave me a resolve click on a bot thread I've already signed off on.
+- A thread opened by a bot (a login ending in `[bot]`) doesn't need my OK on
+  the outcome. Once the fix has landed or the decline is reasoned, post the
+  reply and resolve it. Pause only when a fix would significantly change the
+  PR's design or intent.
 - A thread opened by a person is theirs: reply, never resolve. I want to read
   those conversations myself.
 
