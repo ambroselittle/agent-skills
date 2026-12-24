@@ -142,6 +142,9 @@ Lead with the answer. Write in complete sentences, with no arrow chains or inven
 points that wouldn't change what the user does next, but keep what they need to decide or to trust
 the result. Finish what was agreed, or say what you need.
 
+Use the plural for kinds of things ("Prompts are Markdown files"), or talk to the reader ("your
+rule"). Don't write about one imagined instance ("A prompt is a Markdown file").
+
 For anything posted outside the session (PRs, comments, Slack, Linear, Notion, commit messages), use
 `/author-message`.
 
